@@ -35,6 +35,10 @@ jobs:
       - name: Install Android SDK packages
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
+      - name: Fix Java Kotlin JVM target
+        run: |
+          sed -i 's/JavaVersion.VERSION_1_8/JavaVersion.VERSION_17/g' project/app/build.gradle.kts
+
       - name: Build APK
         working-directory: project
         run: gradle --no-daemon assembleDebug
