@@ -15,8 +15,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Extract Android project ZIP
-        run: |
-          unzip -q ChatGPTPhoneAgent_AndroidStudio.zip -d project
+        run: unzip -q ChatGPTPhoneAgent_AndroidStudio.zip -d project
 
       - name: Set up Java 17
         uses: actions/setup-java@v4
@@ -35,9 +34,21 @@ jobs:
       - name: Install Android SDK packages
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Fix Java Kotlin JVM target
+      - name: Force Java and Kotlin target to 17
         run: |
-          sed -i 's/JavaVersion.VERSION_1_8/JavaVersion.VERSION_17/g' project/app/build.gradle.kts
+          cat >> project/app/build.gradle.kts <<'EOF'
+
+          tasks.withType<JavaCompile>().configureEach {
+              sourceCompatibility = "17"
+              targetCompatibility = "17"
+          }
+
+          tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+              kotlinOptions {
+                  jvmTarget = "17"
+              }
+          }
+          EOF
 
       - name: Build APK
         working-directory: project
